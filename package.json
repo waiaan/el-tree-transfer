@@ -1,47 +1,34 @@
 {
-  "name": "el-v-tree-transfer",
-  "version": "0.0.1",
-  "private": false,
-  "main": "./lib/main.umd.min.js",
-  "keywords": [
-    "element",
-    "vuejs",
-    "transfer",
-    "tree"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/waiaan/ElTreeTransfer"
-  },
-  "homepage": "https://github.com/waiaan/ElTreeTransfer",
+  "name": "el-tree-transfer",
+  "version": "0.1.0",
+  "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint",
-    "package": "vue-cli-service build --target lib --name main --dest lib ./src/components/index.js"
+    "lint": "vue-cli-service lint"
   },
   "dependencies": {
-    "core-js": "^3.8.3",
-    "element-ui": "^2.15.9",
-    "vue": "^2.6.14"
+    "core-js": "^3.8.3"
   },
   "devDependencies": {
-    "@babel/core": "^7.12.16",
+    "@babel/core": "^7.29.17",
     "@babel/eslint-parser": "^7.12.16",
     "@vue/cli-plugin-babel": "~5.0.0",
     "@vue/cli-plugin-eslint": "~5.0.0",
     "@vue/cli-service": "~5.0.0",
     "@vue/eslint-config-standard": "^6.1.0",
-    "autoprefixer": "^10.4.7",
+    "element-ui": "^2.15.14",
     "eslint": "^7.32.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-import": "^2.25.3",
     "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-promise": "^5.1.0",
     "eslint-plugin-vue": "^8.0.3",
-    "postcss": "^8.4.14",
+    "prettier": "^3.10.2",
     "sass": "^1.32.7",
     "sass-loader": "^12.0.0",
-    "tailwindcss": "^3.1.3",
-    "vue-template-compiler": "^2.6.14"
+    "vue": "^2.7.16",
+    "vue-template-compiler": "^2.7.16"
   }
 }

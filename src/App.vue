@@ -1,106 +1,94 @@
 <template>
   <div id="app">
-    <el-tree-transfer  :data="data" :options="options"></el-tree-transfer>
+    <el-tree-transfer v-model="value" :data="data"></el-tree-transfer>
   </div>
 </template>
 
 <script>
-import ElTreeTransfer from '@/components/ElTreeTransfer'
-
+import ElTreeTransfer from './components/el-tree-transfer'
 export default {
   name: 'App',
   components: {
     ElTreeTransfer
   },
-  data () {
+  data() {
     return {
-      data: [
+      value: [
         {
           id: 1,
-          label: 'Level one 1',
+          label: '一级 1',
           children: [
             {
-              id: 12,
-              pid: 1,
-              label: 'Level two 1-1',
+              id: 4,
+              label: '二级 1-1',
               children: [
                 {
-                  id: 121,
-                  pid: 12,
-                  label: 'Level three 1-1-1'
-                }
-              ]
-            }
-          ]
-        }, {
-          id: 2,
-          label: 'Level one 2',
-          children: [
-            {
-              id: 21,
-              pid: 2,
-              label: 'Level two 2-1',
-              children: [
-                {
-                  id: 212,
-                  pid: 21,
-                  label: 'Level three 2-1-1'
-                }
-              ]
-            }, {
-              id: 22,
-              pid: 2,
-              label: 'Level two 2-2',
-              children: [
-                {
-                  id: 221,
-                  pid: 22,
-                  label: 'Level three 2-2-1'
-                }
-              ]
-            }
-          ]
-        }, {
-          id: 3,
-          label: 'Level one 3',
-          children: [
-            {
-              id: 31,
-              pid: 3,
-              label: 'Level two 3-1',
-              children: [
-                {
-                  id: 311,
-                  pid: 31,
-                  label: 'Level three 3-1-1'
-                }
-              ]
-            }, {
-              id: 32,
-              pid: 3,
-              label: 'Level two 3-2',
-              children: [
-                {
-                  id: 321,
-                  pid: 32,
-                  label: 'Level three 3-2-1'
+                  id: 9,
+                  label: '三级 1-1-1'
                 }
               ]
             }
           ]
         }
       ],
-      options: {
-        nodeKey: 'id',
-        nodePidKey: 'pid',
-        leafOnly: false,
-        leftTreeProps: {
-          defaultCheckedKeys: [221, 321]
+      data: [
+        {
+          id: 1,
+          label: '一级 1',
+          children: [
+            {
+              id: 4,
+              label: '二级 1-1',
+              children: [
+                {
+                  id: 9,
+                  label: '三级 1-1-1'
+                },
+                {
+                  id: 10,
+                  label: '三级 1-1-2'
+                }
+              ]
+            }
+          ]
         },
-        rightTreeProps: {
-
+        {
+          id: 2,
+          label: '一级 2',
+          children: [
+            {
+              id: 5,
+              label: '二级 2-1'
+            },
+            {
+              id: 6,
+              label: '二级 2-2'
+            }
+          ]
+        },
+        {
+          id: 3,
+          label: '一级 3',
+          children: [
+            {
+              id: 7,
+              label: '二级 3-1'
+            },
+            {
+              id: 8,
+              label: '二级 3-2'
+            }
+          ]
         }
-      }
+      ]
+    }
+  },
+  watch: {
+    value: {
+      handler(val) {
+        console.log('v-model', val)
+      },
+      immediate: true
     }
   }
 }
@@ -109,10 +97,9 @@ export default {
 <style lang="scss">
 #app {
   font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
   text-align: center;
   color: #2c3e50;
   margin-top: 60px;
+  height: 200px;
 }
 </style>
