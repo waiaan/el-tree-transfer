@@ -14,6 +14,12 @@
           ref="leftTree"
           :data="leftData"
           show-checkbox
+          :filter-node-method="
+            (value, data, node) => filterNode('left', value, data, node)
+          "
+          :default-expanded-keys="defaultExpandedKeys"
+          @node-expand="onLeftNodeExpand"
+          @node-collapse="onLeftNodeCollapse"
         ></el-tree>
       </div>
     </div>
@@ -26,10 +32,18 @@
         ></el-button>
       </div>
       <div class="btn-item">
-        <el-button type="primary" icon="el-icon-arrow-right"></el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-arrow-right"
+          @click="move('left', 'right')"
+        ></el-button>
       </div>
       <div class="btn-item">
-        <el-button type="primary" icon="el-icon-arrow-left"></el-button>
+        <el-button
+          type="primary"
+          icon="el-icon-arrow-left"
+          @click="move('right', 'left')"
+        ></el-button>
       </div>
       <div class="btn-item">
         <el-button
@@ -53,13 +67,22 @@
           ref="rightTree"
           :data="rightData"
           show-checkbox
+          :filter-node-method="
+            (value, data, node) => filterNode('right', value, data, node)
+          "
         ></el-tree>
       </div>
     </div>
   </div>
 </template>
 <script>
-import { merge } from './helper'
+import { merge, transfer, treeToArray } from './helper'
+
+const DEFAULT_CONFIG = {
+  nodeKey: 'id',
+  pidKey: 'pid',
+  props: { label: 'label', children: 'children' }
+}
 
 export default {
   name: 'ElTreeTransfer',
@@ -90,12 +113,13 @@ export default {
       leftSearchValue: '',
       rightSearchValue: '',
       leftData: [],
-      rightData: []
+      rightData: [],
+      defaultExpandedKeys: []
     }
   },
   computed: {
     _treeConfig() {
-      return merge({}, { nodeKey: 'id', pidKey: 'pid' }, this.treeConfig)
+      return merge({}, DEFAULT_CONFIG, this.treeConfig)
     },
     _leftTreeConfig() {
       const { _treeConfig, leftTreeConfig } = this
@@ -105,17 +129,17 @@ export default {
       const { _treeConfig, rightTreeConfig } = this
       return merge({}, _treeConfig, { defaultExpandAll: true }, rightTreeConfig)
     },
-    leftTreeRef() {
-      return this.$refs.leftTree
-    },
-    rightTreeRef() {
-      return this.$refs.rightTree
-    },
     nodeKey() {
-      return this._treeConfig?.nodeKey
+      return this._treeConfig.nodeKey
     },
     pidKey() {
-      return this._treeConfig?.pidKey
+      return this._treeConfig.pidKey
+    },
+    labelKey() {
+      return this._treeConfig.props.label
+    },
+    childrenKey() {
+      return this._treeConfig.props.children
     }
   },
   watch: {
@@ -133,11 +157,63 @@ export default {
     }
   },
   methods: {
-    onSearch() {},
+    onLeftNodeCollapse(data) {
+      const key = data[this.nodeKey]
+      const index = this.defaultExpandedKeys.findIndex(key)
+      this.defaultExpandedKeys.splice(index)
+    },
+    onLeftNodeExpand(data) {
+      const key = data[this.nodeKey]
+      this.defaultExpandedKeys.push(key)
+    },
+    getTreeRef(key) {
+      return this.$refs[key + 'Tree']
+    },
+    getTreeData(key) {
+      return this[key + 'Data']
+    },
+    filterNode(tree, value, data, node) {
+      if (!value) return true
+      const { filterNodeMethod } = this['_' + tree + 'TreeConfig']
+      if (filterNodeMethod && typeof filterNodeMethod === 'function') {
+        return filterNodeMethod(value, data, node)
+      }
+      return data[this.labelKey].indexOf(value) !== -1
+    },
+    onFilter(val, tree) {
+      this.getTreeRef(tree).filter(val)
+    },
     moveAll(from, to) {
-      this[to + 'Data'] = this[from + 'Data'].slice(0)
-      this[from + 'Data'] = []
+      const fromTreeDataArray = treeToArray({
+        data: this.getTreeData(from),
+        childrenKey: this.childrenKey
+      })
+      this[to + 'Data'] = this.moveData(fromTreeDataArray, this.getTreeData(to))
+      fromTreeDataArray.forEach(el => this.getTreeRef(from).remove(el))
+    },
+    move(from, to) {
+      const fromTree = this.getTreeRef(from)
+      const checkedNodes = fromTree.getCheckedNodes()
+      const halfCheckedNodes = fromTree.getHalfCheckedNodes()
+      if (checkedNodes.length === 0) {
+        return
+      }
+      this[to + 'Data'] = this.moveData(
+        halfCheckedNodes.concat(checkedNodes),
+        this.getTreeData(to)
+      )
+      checkedNodes.forEach(el => fromTree.remove(el))
+      halfCheckedNodes.forEach(el => fromTree.setChecked(el, false))
       this.updateValue()
+    },
+    moveData(fromData, toData) {
+      return transfer({
+        fromData,
+        toData,
+        idKey: this.nodeKey,
+        pidKey: this.pidKey,
+        childrenKey: this.childrenKey
+      })
     },
     updateValue() {
       this.$emit('input', this.rightData)

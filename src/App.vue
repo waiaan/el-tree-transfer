@@ -21,9 +21,11 @@ export default {
             {
               id: 4,
               label: '二级 1-1',
+              pid: 1,
               children: [
                 {
                   id: 9,
+                  pid: 4,
                   label: '三级 1-1-1'
                 }
               ]
@@ -39,13 +41,16 @@ export default {
             {
               id: 4,
               label: '二级 1-1',
+              pid: 1,
               children: [
                 {
                   id: 9,
+                  pid: 4,
                   label: '三级 1-1-1'
                 },
                 {
                   id: 10,
+                  pid: 4,
                   label: '三级 1-1-2'
                 }
               ]
@@ -58,10 +63,12 @@ export default {
           children: [
             {
               id: 5,
+              pid: 2,
               label: '二级 2-1'
             },
             {
               id: 6,
+              pid: 2,
               label: '二级 2-2'
             }
           ]
@@ -72,10 +79,12 @@ export default {
           children: [
             {
               id: 7,
+              pid: 3,
               label: '二级 3-1'
             },
             {
               id: 8,
+              pid: 3,
               label: '二级 3-2'
             }
           ]
