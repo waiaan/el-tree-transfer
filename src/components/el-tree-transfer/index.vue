@@ -3,9 +3,9 @@
     <div class="content-container left flex flex-column">
       <div class="search-container">
         <el-input
-          v-model="leftSearchValue"
+          v-model="leftSearchWord"
           suffix-icon="el-icon-search"
-          @input="val => onFilter(val, 'left')"
+          @input="onLeftInput"
         ></el-input>
       </div>
       <div class="tree-container">
@@ -14,12 +14,7 @@
           ref="leftTree"
           :data="leftData"
           show-checkbox
-          :filter-node-method="
-            (value, data, node) => filterNode('left', value, data, node)
-          "
-          :default-expanded-keys="defaultExpandedKeys"
-          @node-expand="onLeftNodeExpand"
-          @node-collapse="onLeftNodeCollapse"
+          :filter-node-method="onLeftFilterNode"
         ></el-tree>
       </div>
     </div>
@@ -56,9 +51,9 @@
     <div class="content-container right flex flex-column">
       <div class="search-container">
         <el-input
-          v-model="rightSearchValue"
+          v-model="rightSearchWord"
           suffix-icon="el-icon-search"
-          @input="val => onFilter(val, 'right')"
+          @input="onRightInput"
         ></el-input>
       </div>
       <div class="tree-container">
@@ -67,89 +62,99 @@
           ref="rightTree"
           :data="rightData"
           show-checkbox
-          :filter-node-method="
-            (value, data, node) => filterNode('right', value, data, node)
-          "
+          :filter-node-method="onRightFilterNode"
         ></el-tree>
       </div>
     </div>
   </div>
 </template>
-<script>
-import { merge, transfer, treeToArray } from './helper'
+<script lang="ts">
+import Vue from 'vue'
+import _ from 'lodash'
+import type { Tree } from 'element-ui'
+import { TreeData, TreeNode } from 'element-ui/types/tree'
+
+const { merge } = _
 
 const DEFAULT_CONFIG = {
   nodeKey: 'id',
-  pidKey: 'pid',
+  parentIdKey: 'pid',
   props: { label: 'label', children: 'children' }
 }
 
-export default {
+type BaseTreeConfig = typeof DEFAULT_CONFIG
+
+interface TreeConfig extends BaseTreeConfig, Record<string, unknown> {}
+
+type TreeSide = 'left' | 'right'
+
+export default Vue.extend({
   name: 'ElTreeTransfer',
   props: {
     treeConfig: {
       type: Object,
-      default: () => {}
+      default: () => {
+        return DEFAULT_CONFIG
+      }
     },
     leftTreeConfig: {
       type: Object,
-      default: () => {}
+      default: () => ({})
     },
     rightTreeConfig: {
       type: Object,
-      default: () => {}
+      default: () => ({})
     },
-    value: {
+    toData: {
       type: Array,
       default: () => []
     },
-    data: {
+    fromData: {
       type: Array,
       default: () => []
     }
   },
   data() {
     return {
-      leftSearchValue: '',
-      rightSearchValue: '',
+      leftSearchWord: '',
+      rightSearchWord: '',
       leftData: [],
-      rightData: [],
-      defaultExpandedKeys: []
+      rightData: []
     }
   },
   computed: {
-    _treeConfig() {
+    _treeConfig(): TreeConfig {
       return merge({}, DEFAULT_CONFIG, this.treeConfig)
     },
-    _leftTreeConfig() {
+    _leftTreeConfig(): TreeConfig {
       const { _treeConfig, leftTreeConfig } = this
       return merge({}, _treeConfig, leftTreeConfig)
     },
-    _rightTreeConfig() {
+    _rightTreeConfig(): TreeConfig {
       const { _treeConfig, rightTreeConfig } = this
       return merge({}, _treeConfig, { defaultExpandAll: true }, rightTreeConfig)
     },
-    nodeKey() {
+    nodeKey(): string {
       return this._treeConfig.nodeKey
     },
-    pidKey() {
-      return this._treeConfig.pidKey
+    parentIdKey(): string {
+      return this._treeConfig.parentIdKey
     },
-    labelKey() {
+    labelKey(): string {
       return this._treeConfig.props.label
     },
-    childrenKey() {
+    childrenKey(): string {
       return this._treeConfig.props.children
     }
   },
   watch: {
-    value: {
+    toData: {
       handler(val) {
         this.rightData = val
       },
       immediate: true
     },
-    data: {
+    fromData: {
       handler(val) {
         this.leftData = val
       },
@@ -157,69 +162,86 @@ export default {
     }
   },
   methods: {
-    onLeftNodeCollapse(data) {
-      const key = data[this.nodeKey]
-      const index = this.defaultExpandedKeys.findIndex(key)
-      this.defaultExpandedKeys.splice(index)
+    onLeftInput(val: string) {
+      this.onFilter(val, 'left')
     },
-    onLeftNodeExpand(data) {
-      const key = data[this.nodeKey]
-      this.defaultExpandedKeys.push(key)
+    onRightInput(val: string) {
+      this.onFilter(val, 'right')
     },
-    getTreeRef(key) {
-      return this.$refs[key + 'Tree']
+    onLeftFilterNode(
+      value: string,
+      data: TreeData,
+      node: TreeNode<string, Record<string, unknown>>
+    ) {
+      return this.filterNode('left', value, data, node)
     },
-    getTreeData(key) {
-      return this[key + 'Data']
+    onRightFilterNode(
+      value: string,
+      data: TreeData,
+      node: TreeNode<string, Record<string, unknown>>
+    ) {
+      return this.filterNode('right', value, data, node)
     },
-    filterNode(tree, value, data, node) {
+    getTreeRef(key: TreeSide): Tree {
+      return this.$refs[key + 'Tree'] as Tree
+    },
+    getTreeData(key: TreeSide): Record<string, unknown>[] {
+      return { left: this.leftData, right: this.rightData }[key]
+    },
+    getSearchWord(key: TreeSide) {
+      return { left: this.leftSearchWord, right: this.rightSearchWord }[key]
+    },
+    filterNode(
+      tree: TreeSide,
+      value: string,
+      data: TreeData,
+      node?: TreeNode<string, Record<string, unknown>>
+    ) {
       if (!value) return true
-      const { filterNodeMethod } = this['_' + tree + 'TreeConfig']
+      const { filterNodeMethod } = {
+        left: this._leftTreeConfig,
+        right: this._rightTreeConfig
+      }[tree]
       if (filterNodeMethod && typeof filterNodeMethod === 'function') {
         return filterNodeMethod(value, data, node)
       }
-      return data[this.labelKey].indexOf(value) !== -1
+      const label = (data as unknown as Record<string, unknown>)[this.labelKey]
+      return typeof label === 'string' && label.indexOf(value) !== -1
     },
-    onFilter(val, tree) {
-      this.getTreeRef(tree).filter(val)
+    onFilter(val: string, tree: TreeSide): void {
+      this.getTreeRef(tree)?.filter(val)
     },
-    moveAll(from, to) {
-      const fromTreeDataArray = treeToArray({
-        data: this.getTreeData(from),
-        childrenKey: this.childrenKey
-      })
-      this[to + 'Data'] = this.moveData(fromTreeDataArray, this.getTreeData(to))
-      fromTreeDataArray.forEach(el => this.getTreeRef(from).remove(el))
-    },
-    move(from, to) {
+    moveAll(from: TreeSide, to: TreeSide) {},
+    move(from: TreeSide, to: TreeSide) {
+      const searchWord = this.getSearchWord(from)
       const fromTree = this.getTreeRef(from)
-      const checkedNodes = fromTree.getCheckedNodes()
+      let checkedNodes = fromTree.getCheckedNodes()
+      checkedNodes = checkedNodes.filter(el =>
+        this.filterNode(from, searchWord, el)
+      )
       const halfCheckedNodes = fromTree.getHalfCheckedNodes()
       if (checkedNodes.length === 0) {
         return
       }
-      this[to + 'Data'] = this.moveData(
-        halfCheckedNodes.concat(checkedNodes),
-        this.getTreeData(to)
-      )
+      this.moveData(halfCheckedNodes.concat(checkedNodes), to)
       checkedNodes.forEach(el => fromTree.remove(el))
-      halfCheckedNodes.forEach(el => fromTree.setChecked(el, false))
-      this.updateValue()
+      halfCheckedNodes.forEach(el => fromTree.setChecked(el, false, false))
+      this.emit()
     },
-    moveData(fromData, toData) {
-      return transfer({
-        fromData,
-        toData,
-        idKey: this.nodeKey,
-        pidKey: this.pidKey,
-        childrenKey: this.childrenKey
-      })
+    moveData(selectedData: TreeData[], to: TreeSide) {
+      const { nodeKey, parentIdKey } = this
+      const toTree = this.getTreeRef(to)
+      for (let i = 0; i < selectedData.length; i++) {
+        const node = selectedData[i]
+        const id = (node as unknown as Record<string, unknown>)[nodeKey]
+        if (toTree.getNode(id)) continue
+      }
     },
-    updateValue() {
-      this.$emit('input', this.rightData)
+    emit() {
+      this.$emit('move', this.rightData)
     }
   }
-}
+})
 </script>
 <style lang="scss" scoped>
 .flex {

@@ -1,12 +1,14 @@
 <template>
   <div id="app">
-    <el-tree-transfer v-model="value" :data="data"></el-tree-transfer>
+    <el-tree-transfer :to-data="value" :from-data="data"></el-tree-transfer>
   </div>
 </template>
 
-<script>
-import ElTreeTransfer from './components/el-tree-transfer'
-export default {
+<script lang="ts">
+import Vue from 'vue'
+import ElTreeTransfer from './components/el-tree-transfer/index.vue'
+
+export default Vue.extend({
   name: 'App',
   components: {
     ElTreeTransfer
@@ -91,16 +93,8 @@ export default {
         }
       ]
     }
-  },
-  watch: {
-    value: {
-      handler(val) {
-        console.log('v-model', val)
-      },
-      immediate: true
-    }
   }
-}
+})
 </script>
 
 <style lang="scss">
@@ -109,6 +103,5 @@ export default {
   text-align: center;
   color: #2c3e50;
   margin-top: 60px;
-  height: 200px;
 }
 </style>

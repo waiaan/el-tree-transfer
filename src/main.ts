@@ -4,8 +4,6 @@ import 'element-ui/lib/theme-chalk/index.css'
 import { Button, Tree, Input } from 'element-ui'
 
 Vue.config.productionTip = false
-
-Vue.prototype.$ELEMENT = { size: 'mini' }
 Vue.use(Button).use(Tree).use(Input)
 
 new Vue({

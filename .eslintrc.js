@@ -6,14 +6,16 @@ module.exports = {
   extends: [
     'plugin:vue/recommended',
     'eslint:recommended',
+    '@vue/typescript/recommended',
     'plugin:prettier/recommended'
   ],
   parserOptions: {
-    parser: '@babel/eslint-parser'
+    ecmaVersion: 2020
   },
   rules: {
     'no-console': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
     'no-debugger': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
-    'no-unused-vars': 'warn'
+    'no-unused-vars': 'warn',
+    '@typescript-eslint/no-empty-function': 'warn'
   }
 }
