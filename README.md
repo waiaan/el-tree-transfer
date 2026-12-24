@@ -129,6 +129,11 @@ export default {
       //right tree props,same as element-ui tree props, see https://element.eleme.cn/#/en-US/component/tree,will merge with treeConfig
       rightTreeConfig: {}
     }
+  },
+  methods: {
+    onMove(data) {
+      console.log(data)
+    }
   }
 }
 ```
