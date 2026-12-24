@@ -1,7 +1,17 @@
 {
-  "name": "el-tree-transfer",
+  "name": "el-tree-transfer-new",
   "version": "0.1.0",
+  "keywords": ["vue", "vue2", "component","el-tree", "el-tree-transfer"],
+  "author": "waiaan",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/waiaan/el-tree-transfer.git"
+  },
   "private": true,
+  "main": "lib/el-tree-transfer.umd.min.js",
+  "unpkg": "lib/el-tree-transfer.umd.min.js",
+  "jsdelivr": "lib/el-tree-transfer.umd.min.js",
+  "files": ["lib"],
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
@@ -19,7 +29,7 @@
   "devDependencies": {
     "@types/lodash": "^4.17.28",
     "@typescript-eslint/eslint-plugin": "^5.4.0",
-    "@typescript-eslint/parser": "^5.4.0",
+    "@typescript-eslint/parser": "^5.62.0",
     "@vue/cli-plugin-babel": "~5.0.0",
     "@vue/cli-plugin-eslint": "~5.0.0",
     "@vue/cli-plugin-typescript": "~5.0.0",

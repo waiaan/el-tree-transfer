@@ -6,11 +6,11 @@
 
 ## usage
 
-### make sure [element-ui](https://element.eleme.cn/#/en-US/component/installation) has been installed.
+```shell
+npm install el-tree-transfer-new
+```
 
-### html
-
-```html
+```js
 <template>
   <div id="app">
     <el-tree-transfer
@@ -23,11 +23,7 @@
     ></el-tree-transfer>
   </div>
 </template>
-```
 
-### js
-
-```js
 import ElTreeTransfer from 'el-tree-transfer'
 
 export default {
@@ -36,6 +32,18 @@ export default {
   },
   data() {
     return {
+      treeConfig: {
+        // required and unique, tree node id.
+        nodeKey: 'id',
+        // required, tree node's parent node id.
+        parentIdKey: 'pid',
+        // other props same as element-ui tree props, see https://element.eleme.cn/#/en-US/component/tree
+        ...
+      },
+      //left tree props,same as element-ui tree props, see https://element.eleme.cn/#/en-US/component/tree, will merge with treeConfig
+      leftTreeConfig: {},
+      //right tree props,same as element-ui tree props, see https://element.eleme.cn/#/en-US/component/tree, will merge with treeConfig
+      rightTreeConfig: {},
       data: [
         {
           id: 1,
@@ -115,19 +123,7 @@ export default {
             }
           ]
         }
-      ],
-      treeConfig: {
-        // required and unique, tree node id.
-        nodeKey: 'id',
-        // required, tree node's parent node id.
-        parentIdKey: 'pid',
-        // other props, same as element-ui tree props, see https://element.eleme.cn/#/en-US/component/tree
-        ...
-      },
-      //left tree props,same as element-ui tree props, see https://element.eleme.cn/#/en-US/component/tree,will merge with treeConfig
-      leftTreeConfig: {},
-      //right tree props,same as element-ui tree props, see https://element.eleme.cn/#/en-US/component/tree,will merge with treeConfig
-      rightTreeConfig: {}
+      ]
     }
   },
   methods: {
@@ -137,9 +133,3 @@ export default {
   }
 }
 ```
-
-### events
-
-| name | arguments    | return |
-| ---- | ------------ | ------ |
-| move | selectedData |        |
