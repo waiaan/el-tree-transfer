@@ -7,7 +7,6 @@
     "type": "git",
     "url": "https://github.com/waiaan/el-tree-transfer.git"
   },
-  "private": true,
   "main": "lib/el-tree-transfer.umd.min.js",
   "unpkg": "lib/el-tree-transfer.umd.min.js",
   "jsdelivr": "lib/el-tree-transfer.umd.min.js",
