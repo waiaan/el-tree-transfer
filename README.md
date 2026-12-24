@@ -2,7 +2,8 @@
 
 ### A tree-transfer based on element-ui for vue2.
 
-![](https://raw.githubusercontent.com/waiaan/ElTreeTransfer/master/screenshot.png)
+![](https://raw.githubusercontent.com/waiaan/ElTreeTransfer/master/2.png)
+![](https://raw.githubusercontent.com/waiaan/ElTreeTransfer/master/1.png)
 
 ## usage
 

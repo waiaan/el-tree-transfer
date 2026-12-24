@@ -1,5 +1,5 @@
 import { VueConstructor } from 'vue'
-import ElTreeTransfer from './index.vue' // 引入你的 .vue 组件文件
+import ElTreeTransfer from './index.vue'
 
 const install = function (Vue: VueConstructor) {
   if (ComponentWithInstall.installed) return
