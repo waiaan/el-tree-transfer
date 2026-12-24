@@ -6,10 +6,6 @@
 
 ## usage
 
-```shell
-npm install el-tree-transfer-new
-```
-
 ```js
 <template>
   <div id="app">
