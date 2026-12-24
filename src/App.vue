@@ -1,6 +1,10 @@
 <template>
   <div id="app">
-    <el-tree-transfer :to-data="value" :from-data="data"></el-tree-transfer>
+    <el-tree-transfer
+      :to-data="value"
+      :from-data="data"
+      @move="onMove"
+    ></el-tree-transfer>
   </div>
 </template>
 
@@ -18,17 +22,17 @@ export default Vue.extend({
       value: [
         {
           id: 1,
-          label: '一级 1',
+          label: 'Level one 1',
           children: [
             {
-              id: 4,
-              label: '二级 1-1',
+              id: 12,
               pid: 1,
+              label: 'Level two 1-1',
               children: [
                 {
-                  id: 9,
-                  pid: 4,
-                  label: '三级 1-1-1'
+                  id: 121,
+                  pid: 12,
+                  label: 'Level three 1-1-1'
                 }
               ]
             }
@@ -38,22 +42,17 @@ export default Vue.extend({
       data: [
         {
           id: 1,
-          label: '一级 1',
+          label: 'Level one 1',
           children: [
             {
-              id: 4,
-              label: '二级 1-1',
+              id: 12,
               pid: 1,
+              label: 'Level two 1-1',
               children: [
                 {
-                  id: 9,
-                  pid: 4,
-                  label: '三级 1-1-1'
-                },
-                {
-                  id: 10,
-                  pid: 4,
-                  label: '三级 1-1-2'
+                  id: 121,
+                  pid: 12,
+                  label: 'Level three 1-1-1'
                 }
               ]
             }
@@ -61,37 +60,70 @@ export default Vue.extend({
         },
         {
           id: 2,
-          label: '一级 2',
+          label: 'Level one 2',
           children: [
             {
-              id: 5,
+              id: 21,
               pid: 2,
-              label: '二级 2-1'
+              label: 'Level two 2-1',
+              children: [
+                {
+                  id: 212,
+                  pid: 21,
+                  label: 'Level three 2-1-1'
+                }
+              ]
             },
             {
-              id: 6,
+              id: 22,
               pid: 2,
-              label: '二级 2-2'
+              label: 'Level two 2-2',
+              children: [
+                {
+                  id: 221,
+                  pid: 22,
+                  label: 'Level three 2-2-1'
+                }
+              ]
             }
           ]
         },
         {
           id: 3,
-          label: '一级 3',
+          label: 'Level one 3',
           children: [
             {
-              id: 7,
+              id: 31,
               pid: 3,
-              label: '二级 3-1'
+              label: 'Level two 3-1',
+              children: [
+                {
+                  id: 311,
+                  pid: 31,
+                  label: 'Level three 3-1-1'
+                }
+              ]
             },
             {
-              id: 8,
+              id: 32,
               pid: 3,
-              label: '二级 3-2'
+              label: 'Level two 3-2',
+              children: [
+                {
+                  id: 321,
+                  pid: 32,
+                  label: 'Level three 3-2-1'
+                }
+              ]
             }
           ]
         }
       ]
+    }
+  },
+  methods: {
+    onMove(data: any) {
+      console.log(data)
     }
   }
 })

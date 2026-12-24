@@ -88,6 +88,46 @@ interface TreeConfig extends BaseTreeConfig, Record<string, unknown> {}
 
 type TreeSide = 'left' | 'right'
 
+interface TransferData extends TreeData, Record<string, unknown> {}
+
+function transferNode({
+  node,
+  toTree,
+  fromTree,
+  nodeKey,
+  parentIdKey,
+  childrenKey
+}: {
+  node: TransferData
+  toTree: Tree
+  fromTree: Tree
+  nodeKey: string
+  parentIdKey: string
+  childrenKey: string
+}): void {
+  if (toTree.getNode(node[nodeKey])) return
+  const newNode = { ...node, [childrenKey]: [] }
+  const pid = newNode[parentIdKey]
+  if (!pid) {
+    toTree.append(newNode, null)
+    return
+  }
+  const toParentNode = toTree.getNode(pid)
+  const fromParentNode = fromTree.getNode(pid)
+  if (toParentNode) {
+    toTree.append(newNode, toParentNode)
+  } else if (fromParentNode) {
+    transferNode({
+      node: fromParentNode as unknown as TransferData,
+      toTree,
+      fromTree,
+      nodeKey,
+      parentIdKey,
+      childrenKey
+    })
+  }
+}
+
 export default Vue.extend({
   name: 'ElTreeTransfer',
   props: {
@@ -170,14 +210,14 @@ export default Vue.extend({
     },
     onLeftFilterNode(
       value: string,
-      data: TreeData,
+      data: TransferData,
       node: TreeNode<string, Record<string, unknown>>
     ) {
       return this.filterNode('left', value, data, node)
     },
     onRightFilterNode(
       value: string,
-      data: TreeData,
+      data: TransferData,
       node: TreeNode<string, Record<string, unknown>>
     ) {
       return this.filterNode('right', value, data, node)
@@ -194,7 +234,7 @@ export default Vue.extend({
     filterNode(
       tree: TreeSide,
       value: string,
-      data: TreeData,
+      data: TransferData,
       node?: TreeNode<string, Record<string, unknown>>
     ) {
       if (!value) return true
@@ -205,36 +245,69 @@ export default Vue.extend({
       if (filterNodeMethod && typeof filterNodeMethod === 'function') {
         return filterNodeMethod(value, data, node)
       }
-      const label = (data as unknown as Record<string, unknown>)[this.labelKey]
+      const label = data[this.labelKey]
       return typeof label === 'string' && label.indexOf(value) !== -1
     },
     onFilter(val: string, tree: TreeSide): void {
       this.getTreeRef(tree)?.filter(val)
     },
-    moveAll(from: TreeSide, to: TreeSide) {},
+    moveAll(from: TreeSide, to: TreeSide) {
+      const { nodeKey, parentIdKey, childrenKey } = this
+      const toTree = this.getTreeRef(to)
+      const fromTree = this.getTreeRef(from)
+      let fromData = this.getTreeData(from)
+      for (let i = 0; i < fromData.length; i++) {
+        const node = fromData[i] as unknown as TransferData
+        const children = node[childrenKey]
+        if (Array.isArray(children) && children.length > 0) {
+          fromData = fromData.concat(children)
+        }
+        transferNode({
+          node,
+          nodeKey,
+          parentIdKey,
+          toTree,
+          fromTree,
+          childrenKey
+        })
+        fromTree.remove(node)
+      }
+      this.emit()
+    },
     move(from: TreeSide, to: TreeSide) {
       const searchWord = this.getSearchWord(from)
       const fromTree = this.getTreeRef(from)
       let checkedNodes = fromTree.getCheckedNodes()
       checkedNodes = checkedNodes.filter(el =>
-        this.filterNode(from, searchWord, el)
+        this.filterNode(from, searchWord, el as unknown as TransferData)
       )
       const halfCheckedNodes = fromTree.getHalfCheckedNodes()
       if (checkedNodes.length === 0) {
         return
       }
-      this.moveData(halfCheckedNodes.concat(checkedNodes), to)
+      this.moveData(
+        halfCheckedNodes.concat(checkedNodes) as unknown as TransferData[],
+        from,
+        to
+      )
       checkedNodes.forEach(el => fromTree.remove(el))
       halfCheckedNodes.forEach(el => fromTree.setChecked(el, false, false))
       this.emit()
     },
-    moveData(selectedData: TreeData[], to: TreeSide) {
-      const { nodeKey, parentIdKey } = this
+    moveData(selectedData: TransferData[], from: TreeSide, to: TreeSide) {
+      const { nodeKey, parentIdKey, childrenKey } = this
       const toTree = this.getTreeRef(to)
+      const fromTree = this.getTreeRef(from)
       for (let i = 0; i < selectedData.length; i++) {
         const node = selectedData[i]
-        const id = (node as unknown as Record<string, unknown>)[nodeKey]
-        if (toTree.getNode(id)) continue
+        transferNode({
+          node,
+          toTree,
+          fromTree,
+          nodeKey,
+          parentIdKey,
+          childrenKey
+        })
       }
     },
     emit() {
