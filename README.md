@@ -1,6 +1,6 @@
 # el-tree-transfer
 
-### A tree-transfer based on element-ui、tailwindcss.
+### A tree-transfer based on element-ui for vue2.
 
 ![](https://raw.githubusercontent.com/waiaan/ElTreeTransfer/master/screenshot.png)
 
