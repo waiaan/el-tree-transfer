@@ -11,6 +11,7 @@
 <script lang="ts">
 import Vue from 'vue'
 import ElTreeTransfer from './components/el-tree-transfer/index.vue'
+import { TransferData } from '../types/index'
 
 export default Vue.extend({
   name: 'App',
@@ -122,7 +123,7 @@ export default Vue.extend({
     }
   },
   methods: {
-    onMove(data: any) {
+    onMove(data: TransferData) {
       console.log(data)
     }
   }

@@ -8,9 +8,10 @@
     "url": "https://github.com/waiaan/el-tree-transfer.git"
   },
   "main": "lib/el-tree-transfer.umd.min.js",
+  "types": "types/index.d.ts",
   "unpkg": "lib/el-tree-transfer.umd.min.js",
   "jsdelivr": "lib/el-tree-transfer.umd.min.js",
-  "files": ["lib"],
+  "files": ["lib", "types"],
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",

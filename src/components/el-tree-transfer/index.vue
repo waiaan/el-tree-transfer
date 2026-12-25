@@ -72,7 +72,8 @@
 import Vue from 'vue'
 import _ from 'lodash'
 import type { Tree } from 'element-ui'
-import { TreeData, TreeNode } from 'element-ui/types/tree'
+import { TreeNode } from 'element-ui/types/tree'
+import { TransferData } from '../../../types/index'
 
 const { merge } = _
 
@@ -87,8 +88,6 @@ type BaseTreeConfig = typeof DEFAULT_CONFIG
 interface TreeConfig extends BaseTreeConfig, Record<string, unknown> {}
 
 type TreeSide = 'left' | 'right'
-
-interface TransferData extends TreeData, Record<string, unknown> {}
 
 function transferNode({
   node,
@@ -112,8 +111,8 @@ function transferNode({
     toTree.append(newNode, null)
     return
   }
-  const toParentNode = toTree.getNode(pid)
-  const fromParentNode = fromTree.getNode(pid)
+  let toParentNode = toTree.getNode(pid)?.data
+  const fromParentNode = fromTree.getNode(pid)?.data
   if (toParentNode) {
     toTree.append(newNode, toParentNode)
   } else if (fromParentNode) {
@@ -125,6 +124,8 @@ function transferNode({
       parentIdKey,
       childrenKey
     })
+    toParentNode = toTree.getNode(pid)
+    toTree.append(newNode, toParentNode)
   }
 }
 
