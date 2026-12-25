@@ -111,7 +111,7 @@ function transferNode({
     toTree.append(newNode, null)
     return
   }
-  let toParentNode = toTree.getNode(pid)?.data
+  const toParentNode = toTree.getNode(pid)?.data
   const fromParentNode = fromTree.getNode(pid)?.data
   if (toParentNode) {
     toTree.append(newNode, toParentNode)
@@ -124,8 +124,7 @@ function transferNode({
       parentIdKey,
       childrenKey
     })
-    toParentNode = toTree.getNode(pid)
-    toTree.append(newNode, toParentNode)
+    toTree.append(newNode, toTree.getNode(pid))
   }
 }
 
